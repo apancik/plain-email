@@ -72,15 +72,18 @@ var createInstaller = function () {
 
     var finalPackageName = manifest.name + '_' + manifest.version + '.exe';
     var installScript = projectDir.read('resources/windows/installer.nsi');
-    installScript = utils.replace(installScript, {
+    var dict = {
         name: manifest.name,
         productName: manifest.productName,
         version: manifest.version,
-        src: readyAppDir.path(),
-        dest: releasesDir.path(finalPackageName),
-        icon: readyAppDir.path('icon.ico'),
-        setupIcon: projectDir.path('resources/windows/setup-icon.ico'),
-        banner: projectDir.path('resources/windows/setup-banner.bmp'),
+        src: readyAppDir.path().replace(/\\/g, '/'),
+        dest: releasesDir.path(finalPackageName).replace(/\\/g, '/'),
+        icon: readyAppDir.path('icon.ico').replace(/\\/g, '/'),
+        setupIcon: projectDir.path('resources/windows/setup-icon.ico').replace(/\\/g, '/'),
+        banner: projectDir.path('resources/windows/setup-banner.bmp').replace(/\\/g, '/'),
+    };
+    installScript = installScript.replace(/\{\{(\w+)\}\}|\$\{(\w+)\}/g, function(match, p1, p2) {
+        return dict[p1] || dict[p2] || match;
     });
     tmpDir.write('installer.nsi', installScript);
 
